@@ -1,5 +1,8 @@
 // Lantern Vale — an original open-world game: relight the great Lantern Tower by recovering
 // its five glowshards across a vale of villages, a river crossed by rowboat, landmarks and
+// Hand-in Lantern Vale: folder game/ berisi permainan statis yang berjalan offline di browser,
+// screenshots/ menyimpan tangkapan layar untuk penilaian, dan dossier.json merangkum entri ini
+// untuk juri — ketiganya diserahkan bersama tanpa mengubah logika permainan.
 // six quests. This entrypoint hands the game in (Node 22, standard library only): the game is this directory's
 // game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
 // modules, no library and no network request), and the program hands it in. It copies game/ and
