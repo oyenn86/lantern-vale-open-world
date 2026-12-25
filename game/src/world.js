@@ -115,7 +115,9 @@ export const TREES = [], ROCKS = [], FLOWERS = [], LAMPS = [];
   }
   for (let i = 0; i < 260; i++) {
     const x = 60 + rnd() * (WORLD.w - 120), y = 60 + rnd() * (WORLD.h - 120);
-    if (distToRiver(x, y) > 110) ROCKS.push({ x, y, s: 0.5 + rnd() * 1.3, r: rnd() * 6.28 });
+    // Boulders belong in the wilds, never scattered across roads, the
+    // village square, or a landmark's doorstep where they read as debris.
+    if (!nearRoadOrRiver(x, y)) ROCKS.push({ x, y, s: 0.45 + rnd() * 0.75, r: rnd() * 6.28 });
   }
   for (let i = 0; i < 700; i++) FLOWERS.push({ x: rnd() * WORLD.w, y: rnd() * WORLD.h, c: ['#ffd166', '#ff8fab', '#c3a6ff', '#ffffff'][i % 4] });
   for (let i = 0; i < 46; i++) COINS.push({ x: 200 + rnd() * (WORLD.w - 400), y: 200 + rnd() * (WORLD.h - 400), taken: false });

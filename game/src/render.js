@@ -47,12 +47,26 @@ export function drawTerrain(c, cam, W, H, t) {
   }
   for (const r of ROCKS) {
     if (!inView(r.x, r.y, cam, W, H)) continue;
+    // Rounded, moss-capped boulder clusters in warm stone tones: they sit
+    // in the grass instead of reading as stray grey polygons.
     c.save(); c.translate(r.x - cam.x, r.y - cam.y); c.rotate(r.r); c.scale(r.s, r.s);
-    c.fillStyle = 'rgba(0,0,0,0.18)'; c.beginPath(); c.ellipse(4, 8, 20, 8, 0, 0, 6.29); c.fill();
-    c.fillStyle = '#8d9299'; c.beginPath();
-    c.moveTo(-18, 8); c.lineTo(-8, -14); c.lineTo(10, -18); c.lineTo(20, 6); c.closePath(); c.fill();
-    c.fillStyle = '#aab0b8'; c.beginPath();
-    c.moveTo(-8, -14); c.lineTo(10, -18); c.lineTo(14, -2); c.lineTo(-2, 0); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(0,0,0,0.20)'; c.beginPath(); c.ellipse(3, 10, 24, 8, 0, 0, 6.29); c.fill();
+    const boulder = (bx, by, rx, ry, base, top) => {
+      c.fillStyle = base; c.beginPath(); c.ellipse(bx, by, rx, ry, 0, 0, 6.29); c.fill();
+      c.fillStyle = top; c.beginPath(); c.ellipse(bx - rx * 0.18, by - ry * 0.38, rx * 0.72, ry * 0.55, -0.25, 0, 6.29); c.fill();
+      c.strokeStyle = 'rgba(84,74,58,0.45)'; c.lineWidth = 2;
+      c.beginPath(); c.ellipse(bx, by, rx, ry, 0, 0.15, 2.9); c.stroke();
+    };
+    boulder(-13, 5, 13, 9, '#93876f', '#b3a68c');
+    boulder(12, 6, 11, 8, '#8a7c66', '#aa9c80');
+    boulder(0, -3, 17, 13, '#9c8f76', '#c0b198');
+    c.fillStyle = 'rgba(96,140,74,0.85)';
+    c.beginPath(); c.ellipse(-5, -13, 9, 4.5, -0.3, 0, 6.29); c.fill();
+    c.beginPath(); c.ellipse(7, -10, 6, 3.5, 0.4, 0, 6.29); c.fill();
+    c.strokeStyle = 'rgba(70,120,58,0.9)'; c.lineWidth = 2; c.lineCap = 'round';
+    for (const gx of [-20, -16, 17, 21]) {
+      c.beginPath(); c.moveTo(gx, 11); c.quadraticCurveTo(gx + 2, 4, gx + 5, 1); c.stroke();
+    }
     c.restore();
   }
 }
@@ -82,13 +96,25 @@ function drawBridge(c, cam, W, H) {
   // Mistfall Bridge: stone arch over the Sera.
   const bx = 3050 - cam.x, by = 1750 - cam.y;
   if (bx > -320 && bx < W + 320 && by > -200 && by < H + 200) {
-    c.fillStyle = 'rgba(0,0,0,0.22)'; roundRect(c, bx - 190, by - 34, 380, 84, 16); c.fill();
-    c.fillStyle = '#b8ab90'; roundRect(c, bx - 190, by - 46, 380, 92, 16); c.fill();
-    c.fillStyle = '#cfc2a4'; roundRect(c, bx - 190, by - 46, 380, 30, 14); c.fill();
-    c.strokeStyle = '#8a7c5f'; c.lineWidth = 5;
+    c.fillStyle = 'rgba(0,0,0,0.25)'; roundRect(c, bx - 190, by - 30, 380, 86, 16); c.fill();
+    // Warm timber deck with plank seams, side rails and lantern posts, so
+    // the crossing reads as a built bridge rather than a grey slab.
+    c.fillStyle = '#9a6b42'; roundRect(c, bx - 190, by - 46, 380, 92, 16); c.fill();
+    c.fillStyle = '#b38152'; roundRect(c, bx - 190, by - 46, 380, 30, 14); c.fill();
+    c.strokeStyle = 'rgba(90,58,32,0.65)'; c.lineWidth = 3;
     for (let i = -4; i <= 4; i++) { c.beginPath(); c.moveTo(bx + i * 42, by - 46); c.lineTo(bx + i * 42, by + 46); c.stroke(); }
-    c.fillStyle = '#7a6a4f';
-    for (const sx of [-178, 178]) for (const sy of [-52, 40]) { c.beginPath(); c.arc(bx + sx, by + sy, 13, 0, 6.29); c.fill(); }
+    c.strokeStyle = 'rgba(90,58,32,0.4)'; c.lineWidth = 2;
+    for (const ry of [-16, 14]) { c.beginPath(); c.moveTo(bx - 186, by + ry); c.lineTo(bx + 186, by + ry); c.stroke(); }
+    c.fillStyle = '#6d4a2f';
+    roundRect(c, bx - 196, by - 58, 392, 14, 7); c.fill();
+    roundRect(c, bx - 196, by + 44, 392, 14, 7); c.fill();
+    for (const sx of [-178, -90, 0, 90, 178]) for (const sy of [-51, 51]) {
+      c.fillStyle = '#5a3d24'; c.beginPath(); c.arc(bx + sx, by + sy, 9, 0, 6.29); c.fill();
+      const glow = c.createRadialGradient(bx + sx, by + sy, 1, bx + sx, by + sy, 30);
+      glow.addColorStop(0, 'rgba(255,214,120,0.85)'); glow.addColorStop(1, 'rgba(255,190,80,0)');
+      c.fillStyle = glow; c.beginPath(); c.arc(bx + sx, by + sy, 30, 0, 6.29); c.fill();
+      c.fillStyle = '#ffe1a0'; c.beginPath(); c.arc(bx + sx, by + sy, 4.5, 0, 6.29); c.fill();
+    }
   }
 }
 
@@ -132,8 +158,28 @@ export function drawHouse(c, h, cam, t, night) {
   c.moveTo(x - h.w / 2 - 14, y - h.h / 2 + 6); c.lineTo(x, y - h.h / 2 - 52);
   c.lineTo(x, y - h.h / 2 + 26); c.lineTo(x - h.w / 2 + 8, y - h.h / 2 + 26); c.closePath(); c.fill();
   c.fillStyle = '#7a5a3a'; roundRect(c, x - 15, y + 4, 30, 44, 12); c.fill();
+  c.fillStyle = '#ffd166'; c.beginPath(); c.arc(x + 8, y + 26, 3, 0, 6.29); c.fill();
   c.fillStyle = night > 0.35 ? '#ffd166' : '#bfe3ef';
-  for (const wx of [-h.w / 2 + 20, h.w / 2 - 42]) { roundRect(c, x + wx, y - 16, 22, 24, 4); c.fill(); }
+  for (const wx of [-h.w / 2 + 20, h.w / 2 - 42]) {
+    roundRect(c, x + wx, y - 16, 22, 24, 4); c.fill();
+    c.strokeStyle = '#8a6d4f'; c.lineWidth = 2.5; roundRect(c, x + wx, y - 16, 22, 24, 4); c.stroke();
+    c.beginPath(); c.moveTo(x + wx + 11, y - 16); c.lineTo(x + wx + 11, y + 8); c.stroke();
+    // Flower box under every window.
+    c.fillStyle = '#6d4a2f'; roundRect(c, x + wx - 2, y + 9, 26, 8, 3); c.fill();
+    for (let i = 0; i < 4; i++) {
+      c.fillStyle = ['#ff8fab', '#ffd166', '#c3a6ff', '#ffffff'][i];
+      c.beginPath(); c.arc(x + wx + 3 + i * 6, y + 8, 3.2, 0, 6.29); c.fill();
+    }
+    c.fillStyle = night > 0.35 ? '#ffd166' : '#bfe3ef';
+  }
+  // Chimney with a lazy curl of smoke.
+  c.fillStyle = '#9c8f76'; roundRect(c, x + h.w / 2 - 34, y - h.h / 2 - 44, 18, 34, 3); c.fill();
+  c.fillStyle = 'rgba(255,255,255,0.55)';
+  for (let i = 0; i < 3; i++) {
+    c.beginPath();
+    c.arc(x + h.w / 2 - 25 + Math.sin(t * 1.4 + i * 1.7 + x * 0.01) * 5, y - h.h / 2 - 54 - i * 15, 6 + i * 3, 0, 6.29);
+    c.fill();
+  }
   if (night > 0.3) {
     const gl = c.createRadialGradient(x, y, 4, x, y, 95);
     gl.addColorStop(0, `rgba(255,190,90,${0.34 * night})`); gl.addColorStop(1, 'rgba(255,190,90,0)');
@@ -246,10 +292,30 @@ export function drawLandmark(c, l, cam, t, state) {
     c.fillStyle = '#b8ab90'; c.beginPath(); c.ellipse(0, 8, 74, 40, 0, 0, 6.29); c.fill();
     c.fillStyle = '#5fb6d9'; c.beginPath(); c.ellipse(0, 2, 60, 31, 0, 0, 6.29); c.fill();
     c.fillStyle = '#cfc2a4'; c.fillRect(-8, -58, 16, 58);
-    c.fillStyle = 'rgba(190,235,255,0.85)';
-    for (let i = 0; i < 7; i++) {
-      const a = i / 7 * 6.283, r = 30 + Math.sin(t * 4 + i) * 6;
-      c.beginPath(); c.arc(Math.cos(a) * r, -34 + Math.abs(Math.sin(a)) * 26, 4, 0, 6.29); c.fill();
+    c.fillStyle = '#b8ab90'; c.beginPath(); c.ellipse(0, -52, 30, 13, 0, 0, 6.29); c.fill();
+    c.fillStyle = '#7fd0ea'; c.beginPath(); c.ellipse(0, -55, 24, 10, 0, 0, 6.29); c.fill();
+    const fglow = c.createRadialGradient(0, -72, 2, 0, -72, 54);
+    fglow.addColorStop(0, 'rgba(255,225,150,0.9)'); fglow.addColorStop(1, 'rgba(255,200,90,0)');
+    c.fillStyle = fglow; c.beginPath(); c.arc(0, -72, 54, 0, 6.29); c.fill();
+    c.fillStyle = '#ffe9a8'; roundRect(c, -10, -88, 20, 26, 7); c.fill();
+    c.strokeStyle = '#6d5236'; c.lineWidth = 3; roundRect(c, -10, -88, 20, 26, 7); c.stroke();
+    c.fillStyle = 'rgba(190,235,255,0.9)';
+    for (let i = 0; i < 9; i++) {
+      const a = i / 9 * 6.283, r = 34 + Math.sin(t * 4 + i) * 7;
+      c.beginPath(); c.arc(Math.cos(a) * r, -30 + Math.abs(Math.sin(a)) * 28, 4, 0, 6.29); c.fill();
+    }
+    // Festival bunting strung across the square.
+    for (const [ax, ay, bx2, by2] of [[-300, -190, 300, -170], [-290, 170, 310, 190]]) {
+      c.strokeStyle = 'rgba(90,70,45,0.8)'; c.lineWidth = 2.5;
+      c.beginPath(); c.moveTo(ax, ay);
+      c.quadraticCurveTo(0, Math.max(ay, by2) + 74, bx2, by2); c.stroke();
+      for (let i = 1; i < 14; i++) {
+        const f = i / 14, px = ax + (bx2 - ax) * f;
+        const py = ay + (by2 - ay) * f + Math.sin(f * Math.PI) * 62;
+        c.fillStyle = ['#ff8fab', '#ffd166', '#7fd0ea', '#95c47d', '#c3a6ff'][i % 5];
+        c.beginPath(); c.moveTo(px - 10, py); c.lineTo(px + 10, py); c.lineTo(px, py + 20);
+        c.closePath(); c.fill();
+      }
     }
   }
   c.restore();

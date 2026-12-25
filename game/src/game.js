@@ -447,6 +447,27 @@ function drawMapInto(x0, y0, mw, mh, big) {
   g.addColorStop(0, '#7fae5c'); g.addColorStop(1, '#57894b');
   c.fillStyle = g; roundRect(c, x0, y0, mw, mh, 10); c.fill();
   c.save(); roundRect(c, x0, y0, mw, mh, 10); c.clip();
+  if (big) {
+    // Painted regions so the map matches the vale it describes: crystal
+    // highlands west, sunspire desert east, market meadows south.
+    for (const [rx, ry, rw, rh, col] of [
+      [800, 700, 1150, 900, 'rgba(150,130,200,0.30)'],
+      [3900, 800, 1150, 950, 'rgba(232,190,110,0.38)'],
+      [1750, 2750, 1500, 850, 'rgba(240,220,130,0.28)'],
+      [4200, 2300, 1000, 900, 'rgba(120,180,110,0.30)'],
+      [1200, 2100, 1100, 900, 'rgba(255,190,150,0.24)'],
+    ]) {
+      c.fillStyle = col; c.beginPath();
+      c.ellipse(x0 + rx * sx, y0 + ry * sy, rw * sx * 0.62, rh * sy * 0.62, 0.4, 0, 6.29); c.fill();
+    }
+    // Forest stipple away from the roads.
+    c.fillStyle = 'rgba(38,92,52,0.55)';
+    for (let i = 0; i < 130; i++) {
+      const fx = x0 + ((i * 733) % 4600 + 100) * sx, fy = y0 + ((i * 1049) % 3300 + 120) * sy;
+      c.beginPath(); c.arc(fx, fy, 5.5, 0, 6.29); c.fill();
+      c.beginPath(); c.arc(fx + 7, fy + 3, 4, 0, 6.29); c.fill();
+    }
+  }
   // River and lake.
   c.strokeStyle = '#4fa8c9'; c.lineWidth = big ? 15 : 7; c.lineCap = 'round'; c.lineJoin = 'round';
   c.beginPath();
@@ -497,6 +518,22 @@ function drawMapInto(x0, y0, mw, mh, big) {
   const px = x0 + S.player.x * sx, py = y0 + S.player.y * sy;
   c.fillStyle = '#ffffff'; c.beginPath(); c.arc(px, py, big ? 8 : 5, 0, 6.29); c.fill();
   c.strokeStyle = '#2e6b5e'; c.lineWidth = 2.5; c.stroke();
+  if (big) {
+    // Compass rose, top right.
+    const cx = x0 + mw - 46, cy = y0 + 46;
+    c.fillStyle = 'rgba(20,16,8,0.55)'; c.beginPath(); c.arc(cx, cy, 30, 0, 6.29); c.fill();
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2 - Math.PI / 2;
+      c.fillStyle = i === 0 ? '#ffd166' : '#f3e9d2';
+      c.beginPath();
+      c.moveTo(cx + Math.cos(a) * 24, cy + Math.sin(a) * 24);
+      c.lineTo(cx + Math.cos(a + 2.55) * 8, cy + Math.sin(a + 2.55) * 8);
+      c.lineTo(cx + Math.cos(a - 2.55) * 8, cy + Math.sin(a - 2.55) * 8);
+      c.closePath(); c.fill();
+    }
+    c.fillStyle = '#ffeec4'; c.font = 'bold 14px Georgia'; c.textAlign = 'center';
+    c.fillText('N', cx, cy - 34);
+  }
   c.restore();
 }
 function drawBigMap() {
@@ -670,7 +707,10 @@ function stageShot(n) {
     S.cam.x = Math.max(0, Math.min(WORLD.w - W, x - W / 2));
     S.cam.y = Math.max(0, Math.min(WORLD.h - H, y - H / 2));
   };
-  if (n === 1) { place(1200, 2240, 0, 0.32); S.discovered = { village: true }; }
+  if (n === 1) {
+    place(1200, 2240, 0, 0.30); S.discovered = { village: true, market: true, bridge: true };
+    S.cam.x -= 90; S.cam.y -= 70;
+  }
   if (n === 2) {
     place(2100, 1850, 1, 0.36); S.mapOpen = true; S.questCount = 2; S.shardsHeld = 2;
     S.shards[0].taken = S.shards[1].taken = true;
